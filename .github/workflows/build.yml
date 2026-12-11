@@ -1,0 +1,68 @@
+name: Build iOS (.ipa non signée)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Choisir Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.2.app || sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        run: xcodegen generate
+
+      - name: Compiler (sans signature)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Livechat.xcodeproj \
+            -scheme Livechat \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Empaqueter la .ipa
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n1)
+          echo "App trouvée : $APP"
+          rm -rf Payload LivechatiOS.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry LivechatiOS.ipa Payload
+          ls -lh LivechatiOS.ipa
+
+      - name: Publier dans la release « latest »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest LivechatiOS.ipa \
+            --title "Livechat iOS – dernière version" \
+            --notes "Build automatique du commit ${{ github.sha }}. .ipa non signée : installe-la avec SideStore ou AltStore."
+
+      - name: Garder aussi la .ipa comme artefact du build
+        uses: actions/upload-artifact@v4
+        with:
+          name: LivechatiOS-ipa
+          path: LivechatiOS.ipa
