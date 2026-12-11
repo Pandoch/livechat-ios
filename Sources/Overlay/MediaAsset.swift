@@ -131,7 +131,8 @@ enum MediaLoader {
         if let track = try? await asset.loadTracks(withMediaType: .video).first,
            let size = try? await track.load(.naturalSize),
            let transform = try? await track.load(.preferredTransform) {
-            media.naturalSize = size.applying(transform).standardized.size
+            let s = size.applying(transform)
+            media.naturalSize = CGSize(width: abs(s.width), height: abs(s.height))
         }
         if let dur = try? await asset.load(.duration) {
             media.videoNaturalDuration = CMTimeGetSeconds(dur)

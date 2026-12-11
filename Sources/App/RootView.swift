@@ -97,7 +97,7 @@ struct LinkView: View {
 
     private func step(_ n: String, _ md: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(n).foregroundStyle(.lcGreen).bold()
+            Text(n).foregroundStyle(Color.lcGreen).bold()
             Text(.init(md))
         }
     }
