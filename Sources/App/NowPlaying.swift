@@ -2,18 +2,6 @@ import UIKit
 import AVFoundation
 import MediaPlayer
 
-/// Mode d'affichage choisi dans l'app.
-enum DisplayMode: String, CaseIterable, Identifiable {
-    case pip, island
-    var id: String { rawValue }
-    var label: String {
-        switch self {
-        case .pip: return "Fenêtre flottante"
-        case .island: return "Dynamic Island"
-        }
-    }
-}
-
 /// Lecteur « En cours de lecture » d'iOS : écran verrouillé, centre de contrôle
 /// et, sur les iPhone qui en ont une, la Dynamic Island (pochette + onde).
 /// Une boucle audio silencieuse garde l'app éveillée en arrière-plan, même sans fenêtre flottante.

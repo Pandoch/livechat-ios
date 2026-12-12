@@ -131,6 +131,12 @@ struct LiveView: View {
                     .aspectRatio(model.canvas.width / model.canvas.height, contentMode: .fit)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .overlay {
+                        // Quand la fenêtre flottante est ouverte, iOS met un message système
+                        // (« This video is playing in picture in picture ») : on le cache.
+                        if model.pipActive { PipActiveCard() }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
                     .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.08)))
                     .padding(.horizontal, 20)
                     .layoutPriority(1)
@@ -138,27 +144,6 @@ struct LiveView: View {
 
             Text(model.statusText).font(.callout).foregroundStyle(.secondary)
 
-            // Choix du mode d'affichage
-            Picker("Affichage", selection: $model.displayMode) {
-                ForEach(DisplayMode.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 20)
-
-            if model.displayMode == .island {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Les livechats s'affichent dans la Dynamic Island (iPhone 14 Pro et plus récents) et sur l'écran verrouillé, avec l'image du média et le pseudo. Sur les autres iPhone : écran verrouillé + notification.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    Button { model.togglePause() } label: {
-                        Label(model.livechatPaused ? "Reprendre les livechats" : "Mettre en pause",
-                              systemImage: model.livechatPaused ? "play.fill" : "pause.fill")
-                            .bold().frame(maxWidth: .infinity).padding(.vertical, 13)
-                            .background(lcBrand, in: RoundedRectangle(cornerRadius: 16))
-                            .foregroundStyle(.white)
-                    }
-                }
-                .padding(.horizontal, 20)
-            } else {
             // Bouton principal : reflète l'état RÉEL de la fenêtre flottante
             Button {
                 model.pipActive ? model.stopPiP() : model.startPiP()
@@ -171,7 +156,6 @@ struct LiveView: View {
                     .foregroundStyle(.white)
             }
             .padding(.horizontal, 20)
-            }
 
             HStack(spacing: 10) {
                 Button { model.sendTest() } label: {
@@ -233,6 +217,36 @@ struct LiveView: View {
                 Text("Délier ce Livechat").font(.footnote)
             }
             .padding(.bottom, 8)
+        }
+    }
+}
+
+
+/// Carte affichée à la place de l'aperçu pendant que la fenêtre flottante est ouverte.
+struct PipActiveCard: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color.lcBlue.opacity(0.35), Color.lcPurple.opacity(0.25), Color.black],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Color.black.opacity(0.35)
+            VStack(spacing: 14) {
+                Image(uiImage: UIImage(named: "Logo") ?? UIImage())
+                    .resizable().scaledToFit().frame(width: 84, height: 84)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .shadow(color: Color.lcPurple.opacity(0.6), radius: 18)
+                HStack(spacing: 8) {
+                    Circle().fill(Color.lcGreen).frame(width: 9, height: 9)
+                    Text("Fenêtre flottante active").font(.headline)
+                }
+                Text("Les livechats s'affichent par-dessus tes autres apps.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center).padding(.horizontal, 24)
+                if let last = model.lastShown {
+                    Text("Dernier : \(last)").font(.caption).foregroundStyle(.secondary)
+                }
+            }
         }
     }
 }

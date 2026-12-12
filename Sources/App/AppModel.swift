@@ -23,20 +23,8 @@ final class AppModel: ObservableObject {
             engine?.idleStyle = idleStyle
         }
     }
-    /// Fenêtre flottante (PiP) ou Dynamic Island / écran verrouillé seulement.
-    @Published var displayMode: DisplayMode = DisplayMode(rawValue: UserDefaults.standard.string(forKey: "displayMode") ?? "") ?? .pip {
-        didSet {
-            UserDefaults.standard.set(displayMode.rawValue, forKey: "displayMode")
-            applyDisplayMode()
-        }
-    }
     @Published var livechatPaused = false
     let nowPlaying = NowPlayingController()
-
-    private func applyDisplayMode() {
-        engine?.autoPiP = (displayMode == .pip)
-        if displayMode == .island { engine?.stopPiP() }
-    }
 
     /// Notification (avec l'image) à chaque livechat reçu quand on n'est pas dans l'app :
     /// permet de ranger complètement la fenêtre flottante sur le côté.
@@ -131,7 +119,6 @@ final class AppModel: ObservableObject {
         if notifyEnabled { requestNotificationPermission() }
         engine.start()
         self.engine = engine
-        applyDisplayMode()
         nowPlaying.start()
         nowPlaying.showIdle(status: "En écoute")
 
