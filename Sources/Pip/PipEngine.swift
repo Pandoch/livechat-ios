@@ -314,6 +314,12 @@ final class PipEngine: NSObject {
             UIColor.black.setFill()
             ctx.cgContext.fill(CGRect(origin: .zero, size: size))
 
+            // Carré : uniquement le logo, bord à bord (pas de fond noir visible)
+            if size.width == size.height {
+                UIImage(named: "Logo")?.draw(in: CGRect(origin: .zero, size: size))
+                return
+            }
+
             let vertical = size.height >= size.width
             let short = min(size.width, size.height)
             let side = short * 0.72
@@ -346,10 +352,11 @@ final class PipEngine: NSObject {
 
 /// Formes possibles de la fenêtre flottante quand aucun livechat n'est affiché.
 enum IdleStyle: String, CaseIterable, Identifiable {
-    case bar, thin, horizontal
+    case square, bar, thin, horizontal
     var id: String { rawValue }
     var label: String {
         switch self {
+        case .square: return "Carré"
         case .bar: return "Barre"
         case .thin: return "Ultra-fine"
         case .horizontal: return "Horizontale"
@@ -357,6 +364,7 @@ enum IdleStyle: String, CaseIterable, Identifiable {
     }
     var canvas: CGSize {
         switch self {
+        case .square: return CGSize(width: 256, height: 256)
         case .bar: return CGSize(width: 100, height: 360)
         case .thin: return CGSize(width: 60, height: 400)
         case .horizontal: return CGSize(width: 360, height: 100)

@@ -17,7 +17,7 @@ final class AppModel: ObservableObject {
     @Published var lastShown: String?           // « Pseudo · il y a … »
 
     /// Forme de la fenêtre flottante au repos.
-    @Published var idleStyle: IdleStyle = IdleStyle(rawValue: UserDefaults.standard.string(forKey: "idleStyle") ?? "") ?? .bar {
+    @Published var idleStyle: IdleStyle = IdleStyle(rawValue: UserDefaults.standard.string(forKey: "idleStyle") ?? "") ?? .square {
         didSet {
             UserDefaults.standard.set(idleStyle.rawValue, forKey: "idleStyle")
             engine?.idleStyle = idleStyle
