@@ -1,0 +1,109 @@
+name: Build iOS (.ipa non signée)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Xcode utilisé (par défaut du runner, runtimes cohérents)
+        run: sudo xcode-select -p && xcodebuild -version
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        run: xcodegen generate 2>&1 | tee -a build.log
+
+      - name: Compiler (sans signature)
+        run: |
+          set +e
+          set -o pipefail
+          xcodebuild \
+            -project Livechat.xcodeproj \
+            -scheme Livechat \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build 2>&1 | tee -a build.log
+          echo "${PIPESTATUS[0]}" > build.exitcode
+          exit 0
+
+      - name: Verifier les reglages iOS de l'app (Info.plist)
+        if: always()
+        run: |
+          PL=$(find build/Build/Products/Release-iphoneos -maxdepth 2 -name Info.plist -path "*.app/*" | head -n1)
+          echo "==== Info.plist livre ($PL) ====" | tee -a build.log
+          plutil -p "$PL" | tee -a build.log || true
+          for k in UILaunchScreen UIBackgroundModes CFBundleURLTypes; do
+            if plutil -p "$PL" | grep -q "\"$k\""; then
+              echo "OK: $k" | tee -a build.log
+            else
+              echo "MANQUANT: $k" | tee -a build.log; echo 1 > build.exitcode
+            fi
+          done
+
+      - name: Extraire les erreurs
+        if: always()
+        run: |
+          echo "exit code: $(cat build.exitcode 2>/dev/null)" > errors.txt
+          grep -nE "error:|warning:|note:| error |fatal error" build.log | head -400 >> errors.txt || true
+          echo "---- lignes xcodebuild autour des echecs ----" >> errors.txt
+          grep -nE "The following build commands failed|Command.*failed|ld: " build.log | head -100 >> errors.txt || true
+
+      - name: Repousser les logs dans la branche ci-logs
+        if: always()
+        run: |
+          git config user.email "ci@livechat.local"
+          git config user.name "Livechat CI"
+          mkdir -p _cilogs
+          cp build.log errors.txt build.exitcode _cilogs/ 2>/dev/null || true
+          git checkout --orphan ci-logs
+          git rm -rq --cached . >/dev/null 2>&1 || true
+          git add -f _cilogs
+          git commit -q -m "logs build ${{ github.sha }}" || echo "rien a committer"
+          git push -f origin ci-logs
+
+      - name: Empaqueter la .ipa
+        if: success()
+        run: |
+          test "$(cat build.exitcode)" = "0" || { echo "build a echoue"; exit 1; }
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n1)
+          echo "App trouvee : $APP"
+          rm -rf Payload LivechatiOS.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry LivechatiOS.ipa Payload
+          ls -lh LivechatiOS.ipa
+
+      - name: Publier dans la release « latest »
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f LivechatiOS.ipa || exit 0
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest LivechatiOS.ipa \
+            --title "Livechat iOS - derniere version" \
+            --notes "Build automatique du commit ${{ github.sha }}. .ipa non signee : installe-la avec SideStore ou AltStore."
+
+      - name: Marquer le job en echec si le build a echoue
+        if: always()
+        run: test "$(cat build.exitcode 2>/dev/null)" = "0"

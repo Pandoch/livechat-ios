@@ -1,0 +1,365 @@
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/livechat-ios/livechat-ios/Livechat.xcodeproj
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project Livechat.xcodeproj -scheme Livechat -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= clean build
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = 
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    SDKROOT = iphoneos18.5
+
+note: Using codesigning identity override: 
+ComputePackagePrebuildTargetDependencyGraph
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+** CLEAN SUCCEEDED **
+
+note: Using codesigning identity override: 
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'Livechat' in project 'Livechat' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/livechat-ios/livechat-ios/Resources/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: b497831bb178eef171a7e08990d1d5b8
+Build description path: /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/XCBuildData/b497831bb178eef171a7e08990d1d5b8.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /Users/runner/work/livechat-ios/livechat-ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+    cd /Users/runner/work/livechat-ios/livechat-ios/Livechat.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /Users/runner/work/livechat-ios/livechat-ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products
+    cd /Users/runner/work/livechat-ios/livechat-ios/Livechat.xcodeproj
+    builtin-create-build-directory /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products
+
+CreateBuildDirectory /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex
+    cd /Users/runner/work/livechat-ios/livechat-ios/Livechat.xcodeproj
+    builtin-create-build-directory /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos
+    cd /Users/runner/work/livechat-ios/livechat-ios/Livechat.xcodeproj
+    builtin-create-build-directory /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat-42ecb7b8fcff55835fe57a8f47c5e3c5-VFS-iphoneos/all-product-headers.yaml
+    cd /Users/runner/work/livechat-ios/livechat-ios/Livechat.xcodeproj
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat-42ecb7b8fcff55835fe57a8f47c5e3c5-VFS-iphoneos/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+    cd /Users/runner/work/livechat-ios/livechat-ios/Livechat.xcodeproj
+    builtin-create-build-directory /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat_const_extract_protocols.json (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.SwiftFileList (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.SwiftConstValuesFileList (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.LinkFileList (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-OutputFileMap.json (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat.hmap (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat.hmap
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat.DependencyStaticMetadataFileList (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat.DependencyMetadataFileList (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-project-headers.hmap (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-own-target-headers.hmap (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-generated-files.hmap (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-all-target-headers.hmap (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-all-non-framework-target-headers.hmap (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    write-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-all-non-framework-target-headers.hmap
+
+MkDir /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /bin/mkdir -p /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app
+
+MkDir /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/thinned (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /bin/mkdir -p /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/thinned
+
+MkDir /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/unthinned (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /bin/mkdir -p /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/unthinned
+
+GenerateAssetSymbols /Users/runner/work/livechat-ios/livechat-ios/Resources/Assets.xcassets (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/livechat-ios/livechat-ios/Resources/Assets.xcassets --compile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_generated_info.plist --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 16.0 --platform iphoneos --bundle-identifier com.couscouscorp.livechat --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app /Users/runner/work/livechat-ios/livechat-ios/Resources/Assets.xcassets (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/livechat-ios/livechat-ios/Resources/Assets.xcassets --compile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 16.0 --platform iphoneos
+/* com.apple.actool.compilation-results */
+/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver Livechat normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Livechat -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/livechat-ios/livechat-ios/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos -F /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/livechat-ios/livechat-ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/livechat-ios/livechat-ios/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-generated-files.hmap -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-own-target-headers.hmap -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-project-headers.hmap -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-Swift.h -working-directory /Users/runner/work/livechat-ios/livechat-ios -no-emit-module-separately-wmo
+
+SwiftCompile normal arm64 Compiling\ AppModel.swift,\ DiscordRest.swift,\ DisplayLayerView.swift,\ FrameComposer.swift,\ LinkPayload.swift,\ LivechatApp.swift,\ LivechatMessage.swift,\ MediaAsset.swift,\ MediaPoller.swift,\ OverlayTheme.swift,\ PipEngine.swift,\ PixelBufferUtils.swift,\ RootView.swift,\ SecretStore.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/App/AppModel.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Discord/DiscordRest.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/App/DisplayLayerView.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Overlay/FrameComposer.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Linking/LinkPayload.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/App/LivechatApp.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Discord/LivechatMessage.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Overlay/MediaAsset.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Discord/MediaPoller.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Overlay/OverlayTheme.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PixelBufferUtils.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/App/RootView.swift /Users/runner/work/livechat-ios/livechat-ios/Sources/Linking/SecretStore.swift /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Livechat' from project 'Livechat')
+
+CompileSwift normal arm64 (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    
+/Users/runner/work/livechat-ios/livechat-ios/Sources/Overlay/MediaAsset.swift:133:9: warning: expression is 'async' but is not marked with 'await'; this is an error in the Swift 6 language mode
+        item.add(output)
+        ^~~~~~~~~~~~~~~~
+        await 
+/Users/runner/work/livechat-ios/livechat-ios/Sources/Overlay/MediaAsset.swift:133:9: note: calls to instance method 'add' from outside of its actor context are implicitly asynchronous
+        item.add(output)
+        ^
+/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:207:33: warning: capture of 'self' with non-sendable type 'PipEngine' in a '@Sendable' closure
+            queueSerial.async { self.loading = false }
+                                ^
+/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:10:13: note: class 'PipEngine' does not conform to the 'Sendable' protocol
+final class PipEngine: NSObject {
+            ^
+/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:219:13: warning: capture of 'self' with non-sendable type 'PipEngine' in a '@Sendable' closure
+            self.current = media
+            ^
+/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:10:13: note: class 'PipEngine' does not conform to the 'Sendable' protocol
+final class PipEngine: NSObject {
+            ^
+/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:219:28: warning: capture of 'media' with non-sendable type 'LoadedMedia' in a '@Sendable' closure
+            self.current = media
+                           ^
+/Users/runner/work/livechat-ios/livechat-ios/Sources/Overlay/MediaAsset.swift:6:13: note: class 'LoadedMedia' does not conform to the 'Sendable' protocol
+final class LoadedMedia {
+            ^
+
+SwiftDriver\ Compilation Livechat normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Livechat -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/livechat-ios/livechat-ios/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos -F /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/livechat-ios/livechat-ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/livechat-ios/livechat-ios/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-generated-files.hmap -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-own-target-headers.hmap -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-project-headers.hmap -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-Swift.h -working-directory /Users/runner/work/livechat-ios/livechat-ios -no-emit-module-separately-wmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppModel.swift, DiscordRest.swift, DisplayLayerView.swift, FrameComposer.swift, LinkPayload.swift, LivechatApp.swift, LivechatMessage.swift, MediaAsset.swift, MediaPoller.swift, OverlayTheme.swift, PipEngine.swift, PixelBufferUtils.swift, RootView.swift, SecretStore.swift, GeneratedAssetSymbols.swift (in target 'Livechat' from project 'Livechat')
+
+SwiftDriver\ Compilation\ Requirements Livechat normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Livechat -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/livechat-ios/livechat-ios/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos -F /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/livechat-ios/livechat-ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/livechat-ios/livechat-ios/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-generated-files.hmap -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-own-target-headers.hmap -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat-project-headers.hmap -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-Swift.h -working-directory /Users/runner/work/livechat-ios/livechat-ios -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/Livechat-Swift.h /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-Swift.h (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat-Swift.h -o /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/DerivedSources/Livechat-Swift.h
+
+Copy /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftmodule (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftmodule /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftdoc (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftdoc /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.abi.json (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.abi.json /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftsourceinfo (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftsourceinfo /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Ld /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Livechat normal (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -Os -L/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos -F/Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos -filelist /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.LinkFileList -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.swiftmodule -o /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Livechat
+
+LinkAssetCatalog /Users/runner/work/livechat-ios/livechat-ios/Resources/Assets.xcassets (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-linkAssetCatalog --thinned /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app --plist-output /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/AppIcon60x60@2x.png (in target 'Livechat' from project 'Livechat')
+note: Emplaced /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/AppIcon76x76@2x~ipad.png (in target 'Livechat' from project 'Livechat')
+note: Emplaced /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Assets.car (in target 'Livechat' from project 'Livechat')
+
+ProcessInfoPlistFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Info.plist /Users/runner/work/livechat-ios/livechat-ios/Resources/Info.plist (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-infoPlistUtility /Users/runner/work/livechat-ios/livechat-ios/Resources/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/assetcatalog_generated_info.plist -requiredArchitecture arm64 -o /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Info.plist
+
+ExtractAppIntentsMetadata (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Livechat --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.couscouscorp.livechat --output /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Livechat --dependency-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat_dependency_info.dat --stringsdata-file /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.SwiftFileList --metadata-file-list /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Objects-normal/arm64/Livechat.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-12 08:17:18.773 appintentsmetadataprocessor[3959:15400] Starting appintentsmetadataprocessor export
+2026-12-12 08:17:18.782 appintentsmetadataprocessor[3959:15400] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Livechat --scan-folder /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Frameworks --scan-folder /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/PlugIns --scan-folder /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/SystemExtensions --scan-folder /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Extensions --platform iphoneos --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+GenerateDSYMFile /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app.dSYM /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Livechat (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Livechat -o /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app.dSYM
+
+AppIntentsSSUTraining (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Info.plist --temp-dir-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/ssu --bundle-id com.couscouscorp.livechat --product-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app --extracted-metadata-path /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Metadata.appintents --metadata-file-list /Users/runner/work/livechat-ios/livechat-ios/build/Build/Intermediates.noindex/Livechat.build/Release-iphoneos/Livechat.build/Livechat.DependencyMetadataFileList --archive-ssu-assets
+2026-12-12 08:17:18.832 appintentsnltrainingprocessor[3961:15409] Parsing options for appintentsnltrainingprocessor
+2026-12-12 08:17:18.835 appintentsnltrainingprocessor[3961:15409] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app
+
+Validate /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    builtin-validationUtility /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app (in target 'Livechat' from project 'Livechat')
+    cd /Users/runner/work/livechat-ios/livechat-ios
+    /usr/bin/touch -c /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app
+
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'Livechat' from project 'Livechat')
+** BUILD SUCCEEDED **
+
+==== Info.plist livre (build/Build/Products/Release-iphoneos/Livechat.app/Info.plist) ====
+{
+  "BuildMachineOSBuild" => "24H241"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "Livechat"
+  "CFBundleExecutable" => "Livechat"
+  "CFBundleIcons" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIdentifier" => "com.couscouscorp.livechat"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "Livechat"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleURLTypes" => [
+    0 => {
+      "CFBundleURLName" => "com.couscouscorp.livechat.link"
+      "CFBundleURLSchemes" => [
+        0 => "livechat"
+      ]
+    }
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "22F76"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "18.5"
+  "DTSDKBuild" => "22F76"
+  "DTSDKName" => "iphoneos18.5"
+  "DTXcode" => "1640"
+  "DTXcodeBuild" => "16F6"
+  "LSApplicationQueriesSchemes" => [
+    0 => "discord"
+  ]
+  "LSRequiresIPhoneOS" => 1
+  "MinimumOSVersion" => "16.0"
+  "NSAccentColorName" => "AccentColor"
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => 0
+  }
+  "UIBackgroundModes" => [
+    0 => "audio"
+  ]
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UIStatusBarStyle" => "UIStatusBarStyleLightContent"
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationLandscapeLeft"
+    2 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UIViewControllerBasedStatusBarAppearance" => 1
+}
+OK: UILaunchScreen
+OK: UIBackgroundModes
+OK: CFBundleURLTypes

@@ -1,0 +1,19 @@
+exit code: 0
+14:note: Using codesigning identity override: 
+25:note: Using codesigning identity override: 
+37:note: Building targets in dependency order
+38:note: Target dependency graph (1 target)
+173:/Users/runner/work/livechat-ios/livechat-ios/Sources/Overlay/MediaAsset.swift:133:9: warning: expression is 'async' but is not marked with 'await'; this is an error in the Swift 6 language mode
+177:/Users/runner/work/livechat-ios/livechat-ios/Sources/Overlay/MediaAsset.swift:133:9: note: calls to instance method 'add' from outside of its actor context are implicitly asynchronous
+180:/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:207:33: warning: capture of 'self' with non-sendable type 'PipEngine' in a '@Sendable' closure
+183:/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:10:13: note: class 'PipEngine' does not conform to the 'Sendable' protocol
+186:/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:219:13: warning: capture of 'self' with non-sendable type 'PipEngine' in a '@Sendable' closure
+189:/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:10:13: note: class 'PipEngine' does not conform to the 'Sendable' protocol
+192:/Users/runner/work/livechat-ios/livechat-ios/Sources/Pip/PipEngine.swift:219:28: warning: capture of 'media' with non-sendable type 'LoadedMedia' in a '@Sendable' closure
+195:/Users/runner/work/livechat-ios/livechat-ios/Sources/Overlay/MediaAsset.swift:6:13: note: class 'LoadedMedia' does not conform to the 'Sendable' protocol
+236:note: Emplaced /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/AppIcon60x60@2x.png (in target 'Livechat' from project 'Livechat')
+237:note: Emplaced /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/AppIcon76x76@2x~ipad.png (in target 'Livechat' from project 'Livechat')
+238:note: Emplaced /Users/runner/work/livechat-ios/livechat-ios/build/Build/Products/Release-iphoneos/Livechat.app/Assets.car (in target 'Livechat' from project 'Livechat')
+248:2026-12-12 08:17:18.782 appintentsmetadataprocessor[3959:15400] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+277:note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'Livechat' from project 'Livechat')
+---- lignes xcodebuild autour des echecs ----
