@@ -48,7 +48,21 @@ final class PipEngine: NSObject {
     var onPiPState: ((Bool) -> Void)?                // la fenêtre flottante est réellement active
     var onMessage: ((String) -> Void)?               // info / erreur lisible
     var onMediaShown: ((MediaEvent, UIImage?) -> Void)?   // un livechat vient de s'afficher (+ vignette)
+    var onArtwork: ((UIImage) -> Void)?             // image courante (lecteur « En cours de lecture »)
+    var onIdle: (() -> Void)?                        // retour au repos
     private(set) var isPlaying = false
+    private var artworkCounter = 0
+
+    /// En pause (depuis l'écran verrouillé / la Dynamic Island) : les livechats reçus sont ignorés.
+    var paused = false {
+        didSet { let p = paused; queueSerial.async { self.isPausedQ = p; if p { self.pending.removeAll() } } }
+    }
+    private var isPausedQ = false
+
+    /// Passage automatique en fenêtre flottante quand on quitte l'app (désactivé en mode Dynamic Island).
+    var autoPiP = true {
+        didSet { pipController?.canStartPictureInPictureAutomaticallyFromInline = autoPiP }
+    }
 
     init(rest: DiscordRest, canvas: CGSize) {
         self.rest = rest
@@ -99,7 +113,7 @@ final class PipEngine: NSObject {
         let controller = AVPictureInPictureController(contentSource: source)
         controller.delegate = self
         // Passe automatiquement en fenêtre flottante quand on quitte l'app.
-        controller.canStartPictureInPictureAutomaticallyFromInline = true
+        controller.canStartPictureInPictureAutomaticallyFromInline = autoPiP
         pipController = controller
 
         possibleObservation = controller.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { [weak self] c, _ in
@@ -156,7 +170,7 @@ final class PipEngine: NSObject {
     }
 
     func enqueue(_ event: MediaEvent) {
-        queueSerial.async { self.pending.append(event) }
+        queueSerial.async { if !self.isPausedQ { self.pending.append(event) } }
     }
 
     private func tick() {
@@ -180,6 +194,11 @@ final class PipEngine: NSObject {
                                        elapsed: elapsed, duration: currentDuration,
                                        equalizerPhase: now)
                 image = FrameComposer.render(state, canvas: mediaCanvas)
+                artworkCounter += 1
+                if artworkCounter % 12 == 0, media.kind == .gif || media.kind == .video {
+                    let img = image
+                    ui { self.onArtwork?(img) }
+                }
             }
         } else {
             // Au repos : on alimente quand même la PiP, mais moins souvent (économie).
@@ -260,7 +279,7 @@ final class PipEngine: NSObject {
         current?.teardown()
         current = nil
         isPlaying = false
-        ui { self.onPlaying?(false) }
+        ui { self.onPlaying?(false); self.onIdle?() }
     }
 
     // ───────────────────────── image courante d'un média ─────────────────────────

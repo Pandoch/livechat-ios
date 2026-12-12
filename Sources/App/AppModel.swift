@@ -23,6 +23,21 @@ final class AppModel: ObservableObject {
             engine?.idleStyle = idleStyle
         }
     }
+    /// Fenêtre flottante (PiP) ou Dynamic Island / écran verrouillé seulement.
+    @Published var displayMode: DisplayMode = DisplayMode(rawValue: UserDefaults.standard.string(forKey: "displayMode") ?? "") ?? .pip {
+        didSet {
+            UserDefaults.standard.set(displayMode.rawValue, forKey: "displayMode")
+            applyDisplayMode()
+        }
+    }
+    @Published var livechatPaused = false
+    let nowPlaying = NowPlayingController()
+
+    private func applyDisplayMode() {
+        engine?.autoPiP = (displayMode == .pip)
+        if displayMode == .island { engine?.stopPiP() }
+    }
+
     /// Notification (avec l'image) à chaque livechat reçu quand on n'est pas dans l'app :
     /// permet de ranger complètement la fenêtre flottante sur le côté.
     @Published var notifyEnabled: Bool = UserDefaults.standard.object(forKey: "notifyEnabled") as? Bool ?? true {
@@ -99,10 +114,26 @@ final class AppModel: ObservableObject {
             let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
             self?.lastShown = "\(ev.sender) à \(f.string(from: Date()))"
             self?.notify(ev, thumbnail: thumb)
+            self?.nowPlaying.showMedia(sender: ev.noPseudo ? "Livechat" : ev.sender,
+                                       caption: ev.text.trimmingCharacters(in: .whitespacesAndNewlines),
+                                       image: thumb)
+        }
+        engine.onArtwork = { [weak self] img in self?.nowPlaying.updateArtwork(img) }
+        engine.onIdle = { [weak self] in
+            guard let self else { return }
+            self.nowPlaying.showIdle(status: self.statusText)
+        }
+        engine.paused = livechatPaused
+        nowPlaying.onPauseChanged = { [weak self, weak engine] p in
+            self?.livechatPaused = p
+            engine?.paused = p
         }
         if notifyEnabled { requestNotificationPermission() }
         engine.start()
         self.engine = engine
+        applyDisplayMode()
+        nowPlaying.start()
+        nowPlaying.showIdle(status: "En écoute")
 
         let poller = MediaPoller(account: account) { [weak engine] event in
             engine?.enqueue(event)        // capture directe : pas d'accès à l'état MainActor en tâche de fond
@@ -111,7 +142,9 @@ final class AppModel: ObservableObject {
             Task { @MainActor in
                 switch status {
                 case .connecting:     self?.statusText = "Connexion à Discord…"
-                case .online(let n):  self?.statusText = "En écoute · \(n) serveur(s)"; self?.isLive = true
+                case .online(let n):
+                    self?.statusText = "En écoute · \(n) serveur(s)"; self?.isLive = true
+                    if self?.showingMedia == false { self?.nowPlaying.showIdle(status: "En écoute · \(n) serveur(s)") }
                 case .error(let m):   self?.statusText = m; self?.isLive = false
                 }
             }
@@ -160,6 +193,7 @@ final class AppModel: ObservableObject {
 
     func startPiP() { engine?.startPiP() }       // l'état réel arrive par onPiPState
     func stopPiP() { engine?.stopPiP() }
+    func togglePause() { nowPlaying.setPaused(!livechatPaused) }
 
     /// Affiche un faux livechat local (sans Discord) pour vérifier la fenêtre flottante.
     func sendTest() {

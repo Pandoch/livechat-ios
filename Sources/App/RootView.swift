@@ -138,6 +138,27 @@ struct LiveView: View {
 
             Text(model.statusText).font(.callout).foregroundStyle(.secondary)
 
+            // Choix du mode d'affichage
+            Picker("Affichage", selection: $model.displayMode) {
+                ForEach(DisplayMode.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 20)
+
+            if model.displayMode == .island {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Les livechats s'affichent dans la Dynamic Island (iPhone 14 Pro et plus récents) et sur l'écran verrouillé, avec l'image du média et le pseudo. Sur les autres iPhone : écran verrouillé + notification.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Button { model.togglePause() } label: {
+                        Label(model.livechatPaused ? "Reprendre les livechats" : "Mettre en pause",
+                              systemImage: model.livechatPaused ? "play.fill" : "pause.fill")
+                            .bold().frame(maxWidth: .infinity).padding(.vertical, 13)
+                            .background(lcBrand, in: RoundedRectangle(cornerRadius: 16))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .padding(.horizontal, 20)
+            } else {
             // Bouton principal : reflète l'état RÉEL de la fenêtre flottante
             Button {
                 model.pipActive ? model.stopPiP() : model.startPiP()
@@ -150,6 +171,7 @@ struct LiveView: View {
                     .foregroundStyle(.white)
             }
             .padding(.horizontal, 20)
+            }
 
             HStack(spacing: 10) {
                 Button { model.sendTest() } label: {
