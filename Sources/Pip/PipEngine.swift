@@ -14,6 +14,10 @@ final class PipEngine: NSObject {
 
     private let canvas: CGSize
     private let factory: PixelBufferFactory
+    /// Au repos, la fenêtre flottante devient une petite bande (format très allongé) ;
+    /// elle reprend le format normal dès qu'un livechat arrive.
+    private let idleCanvas = CGSize(width: 720, height: 200)
+    private let idleFactory: PixelBufferFactory
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
     private let rest: DiscordRest
     var volume: Float = 1.0
@@ -46,6 +50,7 @@ final class PipEngine: NSObject {
         self.rest = rest
         self.canvas = canvas
         self.factory = PixelBufferFactory(size: canvas)
+        self.idleFactory = PixelBufferFactory(size: idleCanvas)
         super.init()
         displayLayer.videoGravity = .resizeAspect
         displayLayer.frame = CGRect(origin: .zero, size: canvas)
@@ -186,9 +191,10 @@ final class PipEngine: NSObject {
 
     private func enqueueImage(_ image: UIImage) {
         if displayLayer.status == .failed { displayLayer.flush() }
+        let f = image.size == idleCanvas ? idleFactory : factory
         guard displayLayer.isReadyForMoreMediaData,
-              let pb = factory.pixelBuffer(from: image),
-              let sb = factory.sampleBuffer(from: pb) else { return }
+              let pb = f.pixelBuffer(from: image),
+              let sb = f.sampleBuffer(from: pb) else { return }
         displayLayer.enqueue(sb)
         framesSent += 1
     }
@@ -293,15 +299,15 @@ final class PipEngine: NSObject {
     private func idleFrame() -> UIImage { cachedIdle }
 
     private func makeIdleFrame() -> UIImage {
+        let size = idleCanvas
         let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1; fmt.opaque = true
-        return UIGraphicsImageRenderer(size: canvas, format: fmt).image { ctx in
+        return UIGraphicsImageRenderer(size: size, format: fmt).image { ctx in
             OverlayTheme.canvasBg.setFill()
-            ctx.cgContext.fill(CGRect(origin: .zero, size: canvas))
+            ctx.cgContext.fill(CGRect(origin: .zero, size: size))
 
-            // Logo Livechat au centre
-            let side = canvas.width * 0.30
-            let logoRect = CGRect(x: (canvas.width - side) / 2, y: canvas.height / 2 - side * 0.95,
-                                  width: side, height: side)
+            // Logo à gauche
+            let side = size.height * 0.62
+            let logoRect = CGRect(x: size.height * 0.22, y: (size.height - side) / 2, width: side, height: side)
             if let logo = UIImage(named: "Logo") {
                 ctx.cgContext.saveGState()
                 UIBezierPath(roundedRect: logoRect, cornerRadius: side * 0.22).addClip()
@@ -309,22 +315,23 @@ final class PipEngine: NSObject {
                 ctx.cgContext.restoreGState()
             }
 
-            let para = NSMutableParagraphStyle(); para.alignment = .center
-            let attrs: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: canvas.width * 0.06, weight: .semibold),
-                .foregroundColor: UIColor.white.withAlphaComponent(0.75),
-                .paragraphStyle: para]
-            let txt = "Livechat en écoute…"
-            let r = CGRect(x: 0, y: logoRect.maxY + canvas.width * 0.06, width: canvas.width, height: canvas.width * 0.1)
-            (txt as NSString).draw(in: r, withAttributes: attrs)
+            // Texte
+            let font = UIFont.systemFont(ofSize: size.height * 0.24, weight: .semibold)
+            let attrs: [NSAttributedString.Key: Any] = [.font: font,
+                                                        .foregroundColor: UIColor.white.withAlphaComponent(0.85)]
+            let txt = "Livechat en écoute"
+            let ts = (txt as NSString).size(withAttributes: attrs)
+            let tx = logoRect.maxX + size.height * 0.22
+            (txt as NSString).draw(at: CGPoint(x: tx, y: (size.height - ts.height) / 2), withAttributes: attrs)
 
-            // point vert « en ligne »
+            // Point vert « en ligne »
             OverlayTheme.green.setFill()
-            let d: CGFloat = canvas.width * 0.03
-            UIBezierPath(ovalIn: CGRect(x: canvas.width / 2 - d / 2, y: r.maxY + d, width: d, height: d)).fill()
+            let d = size.height * 0.16
+            UIBezierPath(ovalIn: CGRect(x: tx + ts.width + d * 0.8, y: (size.height - d) / 2, width: d, height: d)).fill()
         }
     }
 }
+
 
 // ───────────────────────── délégués PiP ─────────────────────────
 
