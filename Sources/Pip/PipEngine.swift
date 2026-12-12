@@ -16,7 +16,7 @@ final class PipEngine: NSObject {
     private let factory: PixelBufferFactory
     /// Au repos, la fenêtre flottante devient une petite bande (format très allongé) ;
     /// elle reprend le format normal dès qu'un livechat arrive.
-    private let idleCanvas = CGSize(width: 240, height: 240)
+    private let idleCanvas = CGSize(width: 100, height: 360)
     private let idleFactory: PixelBufferFactory
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
     private let rest: DiscordRest
@@ -298,28 +298,33 @@ final class PipEngine: NSObject {
     private lazy var cachedIdle: UIImage = makeIdleFrame()
     private func idleFrame() -> UIImage { cachedIdle }
 
-    /// Vignette de repos minimale (carrée) : juste le logo + un point vert « en ligne ».
-    /// Format carré = la fenêtre flottante la plus petite possible, à caler dans un coin.
+    /// Au repos : fine barre verticale (iOS impose la surface de la fenêtre, pas sa forme ;
+    /// une colonne étroite collée au bord de l'écran gêne beaucoup moins qu'un carré).
     private func makeIdleFrame() -> UIImage {
         let size = idleCanvas
         let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1; fmt.opaque = true
         return UIGraphicsImageRenderer(size: size, format: fmt).image { ctx in
+            OverlayTheme.canvasBg.setFill()
+            ctx.cgContext.fill(CGRect(origin: .zero, size: size))
+
+            // Logo en haut
+            let side = size.width * 0.80
+            let logoRect = CGRect(x: (size.width - side) / 2, y: size.width * 0.10, width: side, height: side)
             if let logo = UIImage(named: "Logo") {
-                logo.draw(in: CGRect(origin: .zero, size: size))   // le logo remplit la vignette
-            } else {
-                OverlayTheme.canvasBg.setFill()
-                ctx.cgContext.fill(CGRect(origin: .zero, size: size))
+                ctx.cgContext.saveGState()
+                UIBezierPath(roundedRect: logoRect, cornerRadius: side * 0.24).addClip()
+                logo.draw(in: logoRect)
+                ctx.cgContext.restoreGState()
             }
-            // Point vert en bas à droite, avec un liseré sombre pour rester lisible
-            let d = size.width * 0.16
-            let r = CGRect(x: size.width - d * 1.5, y: size.height - d * 1.5, width: d, height: d)
-            UIColor.black.withAlphaComponent(0.55).setFill()
-            UIBezierPath(ovalIn: r.insetBy(dx: -d * 0.18, dy: -d * 0.18)).fill()
+
+            // Point vert « en ligne » juste dessous
+            let d = size.width * 0.18
             OverlayTheme.green.setFill()
-            UIBezierPath(ovalIn: r).fill()
+            UIBezierPath(ovalIn: CGRect(x: (size.width - d) / 2, y: logoRect.maxY + d, width: d, height: d)).fill()
         }
     }
 }
+
 
 
 
