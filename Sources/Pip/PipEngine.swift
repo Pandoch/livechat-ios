@@ -16,7 +16,7 @@ final class PipEngine: NSObject {
     private let factory: PixelBufferFactory
     /// Au repos, la fenêtre flottante devient une petite bande (format très allongé) ;
     /// elle reprend le format normal dès qu'un livechat arrive.
-    private let idleCanvas = CGSize(width: 720, height: 200)
+    private let idleCanvas = CGSize(width: 240, height: 240)
     private let idleFactory: PixelBufferFactory
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
     private let rest: DiscordRest
@@ -298,39 +298,29 @@ final class PipEngine: NSObject {
     private lazy var cachedIdle: UIImage = makeIdleFrame()
     private func idleFrame() -> UIImage { cachedIdle }
 
+    /// Vignette de repos minimale (carrée) : juste le logo + un point vert « en ligne ».
+    /// Format carré = la fenêtre flottante la plus petite possible, à caler dans un coin.
     private func makeIdleFrame() -> UIImage {
         let size = idleCanvas
         let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1; fmt.opaque = true
         return UIGraphicsImageRenderer(size: size, format: fmt).image { ctx in
-            OverlayTheme.canvasBg.setFill()
-            ctx.cgContext.fill(CGRect(origin: .zero, size: size))
-
-            // Logo à gauche
-            let side = size.height * 0.62
-            let logoRect = CGRect(x: size.height * 0.22, y: (size.height - side) / 2, width: side, height: side)
             if let logo = UIImage(named: "Logo") {
-                ctx.cgContext.saveGState()
-                UIBezierPath(roundedRect: logoRect, cornerRadius: side * 0.22).addClip()
-                logo.draw(in: logoRect)
-                ctx.cgContext.restoreGState()
+                logo.draw(in: CGRect(origin: .zero, size: size))   // le logo remplit la vignette
+            } else {
+                OverlayTheme.canvasBg.setFill()
+                ctx.cgContext.fill(CGRect(origin: .zero, size: size))
             }
-
-            // Texte
-            let font = UIFont.systemFont(ofSize: size.height * 0.24, weight: .semibold)
-            let attrs: [NSAttributedString.Key: Any] = [.font: font,
-                                                        .foregroundColor: UIColor.white.withAlphaComponent(0.85)]
-            let txt = "Livechat en écoute"
-            let ts = (txt as NSString).size(withAttributes: attrs)
-            let tx = logoRect.maxX + size.height * 0.22
-            (txt as NSString).draw(at: CGPoint(x: tx, y: (size.height - ts.height) / 2), withAttributes: attrs)
-
-            // Point vert « en ligne »
+            // Point vert en bas à droite, avec un liseré sombre pour rester lisible
+            let d = size.width * 0.16
+            let r = CGRect(x: size.width - d * 1.5, y: size.height - d * 1.5, width: d, height: d)
+            UIColor.black.withAlphaComponent(0.55).setFill()
+            UIBezierPath(ovalIn: r.insetBy(dx: -d * 0.18, dy: -d * 0.18)).fill()
             OverlayTheme.green.setFill()
-            let d = size.height * 0.16
-            UIBezierPath(ovalIn: CGRect(x: tx + ts.width + d * 0.8, y: (size.height - d) / 2, width: d, height: d)).fill()
+            UIBezierPath(ovalIn: r).fill()
         }
     }
 }
+
 
 
 // ───────────────────────── délégués PiP ─────────────────────────
