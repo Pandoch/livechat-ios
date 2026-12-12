@@ -68,6 +68,14 @@ final class PixelBufferFactory {
                                                  formatDescription: formatDescription,
                                                  sampleTiming: &timing,
                                                  sampleBufferOut: &sb)
+        // Affiche la frame dès réception (sinon le layer attend une horloge et reste noir).
+        if let sb, let attachments = CMSampleBufferGetSampleAttachmentsArray(sb, createIfNecessary: true),
+           CFArrayGetCount(attachments) > 0 {
+            let dict = unsafeBitCast(CFArrayGetValueAtIndex(attachments, 0), to: CFMutableDictionary.self)
+            CFDictionarySetValue(dict,
+                                 Unmanaged.passUnretained(kCMSampleAttachmentKey_DisplayImmediately).toOpaque(),
+                                 Unmanaged.passUnretained(kCFBooleanTrue).toOpaque())
+        }
         return sb
     }
 }

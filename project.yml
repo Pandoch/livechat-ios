@@ -27,8 +27,36 @@ targets:
       - path: Resources
         excludes:
           - Info.plist
+    # IMPORTANT : XcodeGen RÉÉCRIT ce fichier à chaque génération.
+    # Toutes les clés iOS doivent donc être déclarées ici (et pas à la main dans Info.plist).
     info:
       path: Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Livechat
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        # Écran de lancement : sans lui, iOS lance l'app en mode compatibilité iPhone 4 (petite + bandes noires)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        # Indispensable pour la PiP et pour continuer à lire le salon dump en arrière-plan
+        UIBackgroundModes: [audio]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.couscouscorp.livechat.link
+            CFBundleURLSchemes: [livechat]
+        LSApplicationQueriesSchemes: [discord]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.couscouscorp.livechat

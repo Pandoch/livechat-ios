@@ -46,6 +46,21 @@ final class MediaPoller {
     enum Status: Equatable { case connecting, online(servers: Int), error(String) }
     var onStatus: ((Status) -> Void)?
 
+    /// Compteurs de diagnostic affichés dans l'app (pour comprendre pourquoi rien n'arrive).
+    struct Diag {
+        var dumpChannels = 0
+        var messagesRead = 0
+        var livechatsSeen = 0
+        var shown = 0
+        var notForMe = 0
+        var tooOld = 0
+        var noAttachment = 0
+        var emptyContent = 0
+        var lastPoll: Date?
+    }
+    var onDiag: ((Diag) -> Void)?
+    private var diag = Diag()
+
     init(account: Account, onMedia: @escaping (MediaEvent) -> Void) {
         self.account = account
         self.rest = DiscordRest(token: account.botToken)
@@ -74,6 +89,7 @@ final class MediaPoller {
             do {
                 let chans = try await discoverChannels()
                 onStatus?(.online(servers: Set(chans.map { $0.guildId }).count))
+                diag.dumpChannels = chans.count
                 for ch in chans {
                     if Task.isCancelled { return }
                     await poll(ch)
@@ -134,6 +150,10 @@ final class MediaPoller {
         let messages = arr.compactMap { parseMessage($0, channelId: ch.id) }
             .sorted { $0.id < $1.id }
 
+        diag.messagesRead += messages.count
+        diag.emptyContent += messages.filter { $0.content.isEmpty && !$0.attachments.isEmpty }.count
+        diag.lastPoll = Date()
+        defer { onDiag?(diag) }
         for msg in messages {
             lastId[ch.id] = max(lastId[ch.id] ?? 0, msg.id)
             route(msg)
@@ -150,10 +170,12 @@ final class MediaPoller {
 
     private func route(_ msg: DumpMessageModel) {
         guard let meta = LivechatMessage.parse(msg.content) else { return }
-        guard !msg.attachments.isEmpty else { return }
-        if Date().timeIntervalSince(Snowflake.toDate(msg.id)) > Self.maxAge { return }
-        guard meta.isFor(account.userId) else { return }
+        diag.livechatsSeen += 1
+        guard !msg.attachments.isEmpty else { diag.noAttachment += 1; return }
+        if Date().timeIntervalSince(Snowflake.toDate(msg.id)) > Self.maxAge { diag.tooOld += 1; return }
+        guard meta.isFor(account.userId) else { diag.notForMe += 1; return }
         guard markRouted(msg.id) else { return }
+        diag.shown += 1
 
         let main = msg.attachments[0]
         let bg = (meta.hasBackgroundAudio && msg.attachments.count > 1) ? msg.attachments[1] : nil

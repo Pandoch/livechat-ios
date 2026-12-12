@@ -46,6 +46,20 @@ jobs:
           echo "${PIPESTATUS[0]}" > build.exitcode
           exit 0
 
+      - name: Verifier les reglages iOS de l'app (Info.plist)
+        if: always()
+        run: |
+          PL=$(find build/Build/Products/Release-iphoneos -maxdepth 2 -name Info.plist -path "*.app/*" | head -n1)
+          echo "==== Info.plist livre ($PL) ====" | tee -a build.log
+          plutil -p "$PL" | tee -a build.log || true
+          for k in UILaunchScreen UIBackgroundModes CFBundleURLTypes; do
+            if plutil -p "$PL" | grep -q "\"$k\""; then
+              echo "OK: $k" | tee -a build.log
+            else
+              echo "MANQUANT: $k" | tee -a build.log; echo 1 > build.exitcode
+            fi
+          done
+
       - name: Extraire les erreurs
         if: always()
         run: |

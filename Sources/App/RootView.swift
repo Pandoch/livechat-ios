@@ -4,7 +4,11 @@ private extension Color {
     static let lcBg     = Color(red: 0x0B/255, green: 0x0C/255, blue: 0x10/255)
     static let lcCard   = Color(red: 0x15/255, green: 0x17/255, blue: 0x1E/255)
     static let lcGreen  = Color(OverlayTheme.green)
+    static let lcBlue   = Color(red: 0x4F/255, green: 0x6B/255, blue: 0xFF/255)
+    static let lcPurple = Color(red: 0x9A/255, green: 0x4B/255, blue: 0xFF/255)
 }
+
+private let lcBrand = LinearGradient(colors: [.lcBlue, .lcPurple], startPoint: .leading, endPoint: .trailing)
 
 struct RootView: View {
     @EnvironmentObject var model: AppModel
@@ -71,8 +75,8 @@ struct LinkView: View {
                         } label: {
                             Text("Lier mon Livechat").bold()
                                 .frame(maxWidth: .infinity).padding(.vertical, 12)
-                                .background(Color.lcGreen, in: RoundedRectangle(cornerRadius: 14))
-                                .foregroundStyle(.black)
+                                .background(lcBrand, in: RoundedRectangle(cornerRadius: 14))
+                                .foregroundStyle(.white)
                         }
                         .disabled(pasted.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
@@ -109,64 +113,89 @@ struct LiveView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        VStack(spacing: 18) {
-            HStack {
+        VStack(spacing: 14) {
+            // En-tête
+            HStack(spacing: 10) {
                 Image(uiImage: UIImage(named: "Logo") ?? UIImage())
-                    .resizable().scaledToFit().frame(width: 34, height: 34)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .resizable().scaledToFit().frame(width: 36, height: 36)
+                    .clipShape(RoundedRectangle(cornerRadius: 9))
                 Text("Livechat").font(.title2.bold())
                 Spacer()
                 Circle().fill(model.isLive ? Color.lcGreen : .gray).frame(width: 10, height: 10)
             }
-            .padding(.horizontal, 20).padding(.top, 10)
+            .padding(.horizontal, 20).padding(.top, 8)
 
-            // Aperçu en direct (identique à ce qui s'affiche dans la fenêtre flottante)
+            // Aperçu en direct (exactement ce que montre la fenêtre flottante)
             if let engine = model.engine {
                 DisplayLayerView(engine: engine)
                     .aspectRatio(model.canvas.width / model.canvas.height, contentMode: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.06)))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.08)))
                     .padding(.horizontal, 20)
+                    .layoutPriority(1)
             }
 
-            Text(model.statusText)
-                .font(.callout).foregroundStyle(.secondary)
+            Text(model.statusText).font(.callout).foregroundStyle(.secondary)
 
+            // Bouton principal : reflète l'état RÉEL de la fenêtre flottante
             Button {
                 model.pipActive ? model.stopPiP() : model.startPiP()
             } label: {
-                Label(model.pipActive ? "Fenêtre flottante active" : "Activer la fenêtre flottante",
+                Label(model.pipActive ? "Fenêtre flottante ouverte — fermer" : "Ouvrir la fenêtre flottante",
                       systemImage: model.pipActive ? "pip.exit" : "pip.enter")
                     .bold().frame(maxWidth: .infinity).padding(.vertical, 15)
-                    .background(model.pipActive ? Color.lcCard : Color.lcGreen,
+                    .background(model.pipActive ? AnyShapeStyle(Color.lcCard) : AnyShapeStyle(lcBrand),
                                 in: RoundedRectangle(cornerRadius: 16))
-                    .foregroundStyle(model.pipActive ? Color.white : Color.black)
+                    .foregroundStyle(.white)
             }
             .padding(.horizontal, 20)
 
-            Text("Appuie, puis retourne à ton app ou ton écran d'accueil : les livechats apparaîtront dans une petite fenêtre par-dessus tout. Garde l'app Livechat ouverte en arrière-plan.")
-                .font(.footnote).foregroundStyle(.secondary)
-                .multilineTextAlignment(.center).padding(.horizontal, 28)
-
-            Spacer()
-
             HStack(spacing: 10) {
+                Button { model.sendTest() } label: {
+                    Label("Tester l'affichage", systemImage: "play.rectangle")
+                        .frame(maxWidth: .infinity).padding(.vertical, 11)
+                        .background(Color.lcCard, in: RoundedRectangle(cornerRadius: 14))
+                }
                 Button {
                     if let url = URL(string: "discord://") { UIApplication.shared.open(url) }
                 } label: {
                     Label("Discord", systemImage: "arrow.up.forward.app")
-                        .frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .background(Color.lcCard, in: RoundedRectangle(cornerRadius: 14))
-                }
-                Button(role: .destructive) {
-                    if let a = model.active { model.unlink(a) }
-                } label: {
-                    Label("Délier", systemImage: "link.badge.minus")
-                        .frame(maxWidth: .infinity).padding(.vertical, 12)
+                        .frame(maxWidth: .infinity).padding(.vertical, 11)
                         .background(Color.lcCard, in: RoundedRectangle(cornerRadius: 14))
                 }
             }
-            .padding(.horizontal, 20).padding(.bottom, 16)
+            .padding(.horizontal, 20)
+
+            // Infos + diagnostic de réception
+            VStack(alignment: .leading, spacing: 4) {
+                if let info = model.infoText {
+                    Text(info).font(.footnote).foregroundStyle(.primary)
+                }
+                let d = model.diag
+                Text("Salons dump : \(d.dumpChannels) · messages lus : \(d.messagesRead) · livechats : \(d.livechatsSeen) · affichés : \(d.shown)")
+                    .font(.caption2).foregroundStyle(.secondary)
+                if d.notForMe + d.tooOld + d.noAttachment > 0 {
+                    Text("Ignorés — pas pour toi : \(d.notForMe) · trop vieux : \(d.tooOld) · sans pièce jointe : \(d.noAttachment)")
+                        .font(.caption2).foregroundStyle(.secondary)
+                }
+                if d.emptyContent > 0 {
+                    Text("⚠️ \(d.emptyContent) message(s) illisible(s) : active « Message Content Intent » du bot sur le portail Discord.")
+                        .font(.caption2).foregroundStyle(.orange)
+                }
+                if let last = model.lastShown {
+                    Text("Dernier livechat : \(last)").font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+
+            Button(role: .destructive) {
+                if let a = model.active { model.unlink(a) }
+            } label: {
+                Text("Délier ce Livechat").font(.footnote)
+            }
+            .padding(.bottom, 8)
         }
     }
 }

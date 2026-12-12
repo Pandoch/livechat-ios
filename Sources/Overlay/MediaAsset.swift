@@ -47,6 +47,15 @@ enum MediaLoader {
     static func load(_ event: MediaEvent, rest: DiscordRest, volume: Float) async -> LoadedMedia? {
         let media = LoadedMedia(event: event)
 
+        // Média de test local (bouton « Tester l'affichage ») : aucun réseau.
+        if event.mainUrl.hasPrefix("test://") {
+            let logo = UIImage(named: "Logo")
+            media.still = logo
+            media.avatar = logo
+            media.naturalSize = CGSize(width: 1024, height: 1024)
+            return media
+        }
+
         // Avatar (best-effort, ne bloque pas l'affichage s'il échoue)
         if !event.avatarUrl.isEmpty, let data = try? await rest.download(event.avatarUrl) {
             media.avatar = UIImage(data: data)

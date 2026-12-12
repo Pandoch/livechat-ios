@@ -29,9 +29,17 @@ final class PipEngine: NSObject {
     private var loading = false
     private var lastVideoImage: UIImage?
     private var idleFrameCounter = 0
+    private var framesSent = 0
 
-    // Rapport à l'UI
-    var onState: ((Bool) -> Void)?          // true = un média est en cours
+    // PiP
+    private var possibleObservation: NSKeyValueObservation?
+    private var wantsPiP = false
+
+    // ───────── rapports à l'UI (toujours appelés sur le thread principal) ─────────
+    var onPlaying: ((Bool) -> Void)?                 // un média est en cours
+    var onPiPState: ((Bool) -> Void)?                // la fenêtre flottante est réellement active
+    var onMessage: ((String) -> Void)?               // info / erreur lisible
+    var onMediaShown: ((MediaEvent) -> Void)?        // un livechat vient de s'afficher
     private(set) var isPlaying = false
 
     init(rest: DiscordRest, canvas: CGSize) {
@@ -41,34 +49,84 @@ final class PipEngine: NSObject {
         super.init()
         displayLayer.videoGravity = .resizeAspect
         displayLayer.frame = CGRect(origin: .zero, size: canvas)
+        setupTimebase()
     }
+
+    /// Horloge vidéo du layer : sans elle, AVSampleBufferDisplayLayer peut rester noir.
+    private func setupTimebase() {
+        var tb: CMTimebase?
+        CMTimebaseCreateWithSourceClock(allocator: kCFAllocatorDefault,
+                                        sourceClock: CMClockGetHostTimeClock(),
+                                        timebaseOut: &tb)
+        if let tb {
+            CMTimebaseSetTime(tb, time: CMClockGetTime(CMClockGetHostTimeClock()))
+            CMTimebaseSetRate(tb, rate: 1.0)
+            displayLayer.controlTimebase = tb
+        }
+    }
+
+    private func ui(_ block: @escaping () -> Void) { DispatchQueue.main.async(execute: block) }
 
     // ───────────────────────── session audio + PiP ─────────────────────────
 
     func configureAudioSession() {
         let s = AVAudioSession.sharedInstance()
-        try? s.setCategory(.playback, mode: .moviePlayback, options: [.mixWithOthers])
-        try? s.setActive(true)
+        do {
+            // .playback SANS mixWithOthers : condition pour qu'iOS autorise la PiP.
+            try s.setCategory(.playback, mode: .moviePlayback, options: [])
+            try s.setActive(true)
+        } catch {
+            ui { self.onMessage?("Session audio indisponible : \(error.localizedDescription)") }
+        }
     }
 
     /// À appeler une fois que displayLayer est dans une fenêtre visible.
     func setupPiPIfPossible() {
-        guard AVPictureInPictureController.isPictureInPictureSupported(), pipController == nil else { return }
+        guard pipController == nil else { return }
+        guard AVPictureInPictureController.isPictureInPictureSupported() else {
+            ui { self.onMessage?("Cet appareil ne supporte pas la fenêtre flottante (PiP).") }
+            return
+        }
         let source = AVPictureInPictureController.ContentSource(
             sampleBufferDisplayLayer: displayLayer, playbackDelegate: self)
         let controller = AVPictureInPictureController(contentSource: source)
         controller.delegate = self
+        // Passe automatiquement en fenêtre flottante quand on quitte l'app.
         controller.canStartPictureInPictureAutomaticallyFromInline = true
         pipController = controller
+
+        possibleObservation = controller.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { [weak self] c, _ in
+            guard let self else { return }
+            if c.isPictureInPicturePossible && self.wantsPiP && !c.isPictureInPictureActive {
+                DispatchQueue.main.async { c.startPictureInPicture() }
+            }
+        }
     }
 
     func startPiP() {
-        guard let pip = pipController else { return }
-        if pip.isPictureInPictureActive { return }
-        pip.startPictureInPicture()
+        wantsPiP = true
+        configureAudioSession()
+        guard let pip = pipController else {
+            onMessage?("Fenêtre flottante pas encore prête, réessaie dans une seconde.")
+            return
+        }
+        if pip.isPictureInPictureActive { onPiPState?(true); return }
+        if pip.isPictureInPicturePossible {
+            pip.startPictureInPicture()
+        } else {
+            onMessage?("Préparation de la fenêtre flottante…")
+            // Si rien après 4 s, on l'explique au lieu de mentir.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+                guard let self, let pip = self.pipController, self.wantsPiP, !pip.isPictureInPictureActive else { return }
+                self.onMessage?("iOS refuse d'ouvrir la fenêtre flottante pour l'instant (frames envoyées : \(self.framesSent)). Reste sur cet écran quelques secondes puis réessaie.")
+            }
+        }
     }
 
-    func stopPiP() { pipController?.stopPictureInPicture() }
+    func stopPiP() {
+        wantsPiP = false
+        pipController?.stopPictureInPicture()
+    }
 
     var isPiPActive: Bool { pipController?.isPictureInPictureActive ?? false }
 
@@ -85,6 +143,8 @@ final class PipEngine: NSObject {
 
     func stop() {
         timer?.cancel(); timer = nil
+        possibleObservation = nil
+        pipController?.stopPictureInPicture()
         queueSerial.async { self.current?.teardown(); self.current = nil }
     }
 
@@ -117,7 +177,7 @@ final class PipEngine: NSObject {
         } else {
             // Au repos : on alimente quand même la PiP, mais moins souvent (économie).
             idleFrameCounter += 1
-            if idleFrameCounter % 3 != 0 { return }
+            if idleFrameCounter % 6 != 0 && framesSent > 0 { return }
             image = idleFrame()
         }
 
@@ -125,26 +185,28 @@ final class PipEngine: NSObject {
     }
 
     private func enqueueImage(_ image: UIImage) {
+        if displayLayer.status == .failed { displayLayer.flush() }
         guard displayLayer.isReadyForMoreMediaData,
               let pb = factory.pixelBuffer(from: image),
               let sb = factory.sampleBuffer(from: pb) else { return }
         displayLayer.enqueue(sb)
+        framesSent += 1
     }
 
     // ───────────────────────── gestion d'un média ─────────────────────────
 
     private func beginMedia(_ event: MediaEvent) async {
         guard let media = await MediaLoader.load(event, rest: rest, volume: volume) else {
-            queueSerial.async { self.loading = false }        // média cassé : on passe
+            ui { self.onMessage?("Média de \(event.sender) impossible à télécharger.") }
+            queueSerial.async { self.loading = false }
             return
         }
         // Durée effective (= logique de OverlayWindow.PlayAsync)
         var dur = LivechatMessage.clampDuration(event.duration)
         if event.cutShort {
             if media.kind == .gif, media.gifLoopSeconds > 0.2 { dur = min(dur, media.gifLoopSeconds) }
-            if media.kind == .video || media.kind == .audio, media.videoNaturalDuration > 0 {
-                dur = min(dur, max(media.videoNaturalDuration, media.audioPlayer?.duration ?? 0))
-            }
+            if media.kind == .video, media.videoNaturalDuration > 0 { dur = min(dur, media.videoNaturalDuration) }
+            if media.kind == .audio, let d = media.audioPlayer?.duration, d > 0 { dur = min(dur, d) }
         }
 
         queueSerial.async {
@@ -154,15 +216,17 @@ final class PipEngine: NSObject {
             self.loading = false
             self.lastVideoImage = nil
             self.isPlaying = true
-            DispatchQueue.main.async { self.onState?(true) }
+            self.ui {
+                self.onPlaying?(true)
+                self.onMediaShown?(event)
+            }
 
-            // Lecture
             media.player?.seek(to: .zero)
             media.player?.play()
             media.audioPlayer?.play()
             media.bgAudioPlayer?.play()
 
-            if media.kind == .video || media.kind == .audio {
+            if media.kind == .video {
                 NotificationCenter.default.addObserver(self, selector: #selector(self.loopToStart(_:)),
                     name: .AVPlayerItemDidPlayToEndTime, object: media.player?.currentItem)
             }
@@ -184,7 +248,7 @@ final class PipEngine: NSObject {
         current?.teardown()
         current = nil
         isPlaying = false
-        DispatchQueue.main.async { self.onState?(false) }
+        ui { self.onPlaying?(false) }
     }
 
     // ───────────────────────── image courante d'un média ─────────────────────────
@@ -233,19 +297,31 @@ final class PipEngine: NSObject {
         return UIGraphicsImageRenderer(size: canvas, format: fmt).image { ctx in
             OverlayTheme.canvasBg.setFill()
             ctx.cgContext.fill(CGRect(origin: .zero, size: canvas))
-            let txt = "Livechat\nen écoute…"
+
+            // Logo Livechat au centre
+            let side = canvas.width * 0.30
+            let logoRect = CGRect(x: (canvas.width - side) / 2, y: canvas.height / 2 - side * 0.95,
+                                  width: side, height: side)
+            if let logo = UIImage(named: "Logo") {
+                ctx.cgContext.saveGState()
+                UIBezierPath(roundedRect: logoRect, cornerRadius: side * 0.22).addClip()
+                logo.draw(in: logoRect)
+                ctx.cgContext.restoreGState()
+            }
+
             let para = NSMutableParagraphStyle(); para.alignment = .center
             let attrs: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: canvas.width * 0.055, weight: .semibold),
-                .foregroundColor: UIColor.white.withAlphaComponent(0.65),
+                .font: UIFont.systemFont(ofSize: canvas.width * 0.06, weight: .semibold),
+                .foregroundColor: UIColor.white.withAlphaComponent(0.75),
                 .paragraphStyle: para]
-            let s = (txt as NSString).boundingRect(with: canvas, options: [.usesLineFragmentOrigin], attributes: attrs, context: nil)
-            (txt as NSString).draw(with: CGRect(x: 0, y: canvas.height/2 - s.height/2, width: canvas.width, height: s.height),
-                                   options: [.usesLineFragmentOrigin], attributes: attrs, context: nil)
-            // petit point vert « en ligne »
+            let txt = "Livechat en écoute…"
+            let r = CGRect(x: 0, y: logoRect.maxY + canvas.width * 0.06, width: canvas.width, height: canvas.width * 0.1)
+            (txt as NSString).draw(in: r, withAttributes: attrs)
+
+            // point vert « en ligne »
             OverlayTheme.green.setFill()
-            let r: CGFloat = canvas.width * 0.012
-            UIBezierPath(ovalIn: CGRect(x: canvas.width/2 - r, y: canvas.height/2 - s.height/2 - r*4, width: r*2, height: r*2)).fill()
+            let d: CGFloat = canvas.width * 0.03
+            UIBezierPath(ovalIn: CGRect(x: canvas.width / 2 - d / 2, y: r.maxY + d, width: d, height: d)).fill()
         }
     }
 }
@@ -257,7 +333,7 @@ extension PipEngine: AVPictureInPictureSampleBufferPlaybackDelegate {
 
     func pictureInPictureControllerTimeRangeForPlayback(_ c: AVPictureInPictureController) -> CMTimeRange {
         // Flux « live » : pas de barre de lecture.
-        CMTimeRange(start: .zero, duration: .positiveInfinity)
+        CMTimeRange(start: .negativeInfinity, duration: .positiveInfinity)
     }
 
     func pictureInPictureControllerIsPlaybackPaused(_ c: AVPictureInPictureController) -> Bool { false }
@@ -273,8 +349,24 @@ extension PipEngine: AVPictureInPictureSampleBufferPlaybackDelegate {
 }
 
 extension PipEngine: AVPictureInPictureControllerDelegate {
+    func pictureInPictureControllerDidStartPictureInPicture(_ c: AVPictureInPictureController) {
+        ui { self.onPiPState?(true); self.onMessage?("Fenêtre flottante ouverte. Tu peux quitter l'app.") }
+    }
+
+    func pictureInPictureControllerDidStopPictureInPicture(_ c: AVPictureInPictureController) {
+        ui { self.onPiPState?(false) }
+    }
+
     func pictureInPictureController(_ c: AVPictureInPictureController,
                                     failedToStartPictureInPictureWithError error: Error) {
-        NSLog("[Livechat] PiP n'a pas pu démarrer : \(error.localizedDescription)")
+        ui {
+            self.onPiPState?(false)
+            self.onMessage?("Fenêtre flottante refusée par iOS : \(error.localizedDescription)")
+        }
+    }
+
+    func pictureInPictureController(_ c: AVPictureInPictureController,
+                                    restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void) {
+        completionHandler(true)
     }
 }
