@@ -167,6 +167,21 @@ struct LiveView: View {
             }
             .padding(.horizontal, 20)
 
+            // Réglages de la fenêtre flottante
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Fenêtre au repos").font(.caption).foregroundStyle(.secondary)
+                Picker("Fenêtre au repos", selection: $model.idleStyle) {
+                    ForEach(IdleStyle.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Toggle(isOn: $model.notifyEnabled) {
+                    Text("Notification avec l'image à chaque livechat").font(.footnote)
+                }
+                Text("Astuce : glisse la fenêtre contre le bord de l'écran pour la ranger en languette ; la notification te prévient quand un média arrive.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+
             // Infos + diagnostic de réception
             VStack(alignment: .leading, spacing: 4) {
                 if let info = model.infoText {

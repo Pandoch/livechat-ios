@@ -13,6 +13,20 @@ struct FrameState {
 /// Utilisé à la fois pour la PiP (par-dessus les autres apps) et l'aperçu plein écran dans l'app.
 enum FrameComposer {
 
+    /// Taille du canevas pour un média : EXACTEMENT son format (borné 1:2 → 2:1),
+    /// pour que la fenêtre flottante épouse le média sans bandes noires autour.
+    static func canvasSize(for media: LoadedMedia) -> CGSize {
+        if media.kind == .audio { return CGSize(width: 960, height: 720) }
+        let n = media.naturalSize
+        var ratio = max(1, n.width) / max(1, n.height)
+        ratio = min(2.0, max(0.5, ratio))
+        let long: CGFloat = 960
+        let w = ratio >= 1 ? long : long * ratio
+        let h = ratio >= 1 ? long / ratio : long
+        func even(_ v: CGFloat) -> CGFloat { CGFloat(Int(v.rounded()) & ~1) }
+        return CGSize(width: even(w), height: even(h))
+    }
+
     static func render(_ state: FrameState, canvas: CGSize) -> UIImage {
         let fmt = UIGraphicsImageRendererFormat()
         fmt.scale = 1
@@ -22,142 +36,83 @@ enum FrameComposer {
         return renderer.image { ctx in
             let cg = ctx.cgContext
             let ev = state.media.event
-            let fullscreen = ev.fullscreen
+            let full = CGRect(origin: .zero, size: canvas)
+            UIColor.black.setFill(); cg.fill(full)
 
-            // Fond
-            (fullscreen ? UIColor.black : OverlayTheme.canvasBg).setFill()
-            cg.fill(CGRect(origin: .zero, size: canvas))
-
-            // ── Animation d'ensemble (entrée : bounce + fondu ; sortie : fondu + léger retrait) ──
-            let anim = animation(elapsed: state.elapsed, duration: state.duration, fullscreen: fullscreen)
+            // Fondu d'entrée / de sortie (pas de zoom : il ferait réapparaître du noir sur les bords)
+            let anim = animation(elapsed: state.elapsed, duration: state.duration, fullscreen: true)
             cg.saveGState()
             cg.setAlpha(anim.opacity)
-            // scale + translation autour du centre du canevas
-            cg.translateBy(x: canvas.width / 2, y: canvas.height / 2)
-            cg.scaleBy(x: anim.scale, y: anim.scale)
-            cg.translateBy(x: -canvas.width / 2, y: -canvas.height / 2 + anim.translateY)
 
-            // ── Mise en page ──
-            let hasCaption = !fullscreen && !ev.text.trimmingCharacters(in: .whitespaces).isEmpty
-            let showHeader = !ev.noPseudo && !fullscreen
-            let layout = computeLayout(natural: state.media.naturalSize, canvas: canvas,
-                                       fullscreen: fullscreen, hasCaption: hasCaption,
-                                       isAudio: state.media.kind == .audio)
-            let mediaRect = layout.mediaRect
-            let radius = fullscreen ? 0 : layout.cornerRadius
-
-            // Ombre portée (mode normal)
-            if !fullscreen {
-                cg.saveGState()
-                let shadowPath = UIBezierPath(roundedRect: mediaRect.offsetBy(dx: 0, dy: 6), cornerRadius: radius)
-                cg.setShadow(offset: CGSize(width: 0, height: 8), blur: 30, color: UIColor.black.withAlphaComponent(0.5).cgColor)
-                UIColor.black.withAlphaComponent(0.5).setFill()
-                shadowPath.fill()
-                cg.restoreGState()
-            }
-
-            // Cadre du média (fond + clip arrondi)
-            let clip = UIBezierPath(roundedRect: mediaRect, cornerRadius: radius)
-            cg.saveGState()
-            OverlayTheme.frameBg.setFill()
-            clip.fill()
-            clip.addClip()
-
+            // Média bord à bord (le canevas a déjà le format du média)
             if state.media.kind == .audio {
-                drawAudioPanel(in: mediaRect, phase: state.equalizerPhase, barCount: 9, ctx: cg)
+                drawAudioPanel(in: full, phase: state.equalizerPhase, barCount: 9, ctx: cg)
             } else if let img = state.currentImage {
-                drawAspectFit(img, in: mediaRect)
+                drawAspectFill(img, in: full, ctx: cg)
             }
-            cg.restoreGState()
 
-            // Barre de progression (verte) en bas du média
+            let unit = min(canvas.width, canvas.height)
+
+            // Pseudo façon PC : avatar rond à anneau vert + pseudo blanc gras contouré de noir
+            if !ev.noPseudo && !ev.fullscreen {
+                drawHeader(sender: ev.sender, avatar: state.media.avatar, canvas: canvas, unit: unit, ctx: cg)
+            }
+
+            // Légende « meme » (Impact blanc contour noir) en bas
+            let caption = ev.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !caption.isEmpty && !ev.fullscreen {
+                drawCaption(caption, canvas: canvas, unit: unit)
+            }
+
+            // Barre de progression verte tout en bas
             let frac = max(0, min(1, state.duration > 0 ? state.elapsed / state.duration : 0))
             if frac > 0 {
-                let h = max(3, canvas.width * 0.007)
-                let barRect = CGRect(x: mediaRect.minX, y: mediaRect.maxY - h,
-                                     width: mediaRect.width * frac, height: h)
-                cg.saveGState()
-                clip.addClip()
-                OverlayTheme.green.withAlphaComponent(0.9).setFill()
-                UIBezierPath(rect: barRect).fill()
-                cg.restoreGState()
+                let h = max(4, unit * 0.012)
+                OverlayTheme.green.setFill()
+                cg.fill(CGRect(x: 0, y: canvas.height - h, width: canvas.width * frac, height: h))
             }
-
-            // En-tête : pastille avatar (anneau vert) + pseudo, à cheval sur le bord haut du média
-            if showHeader {
-                drawHeader(sender: ev.sender, avatar: state.media.avatar,
-                           mediaRect: mediaRect, canvas: canvas, ctx: cg)
-            }
-
-            // Légende « meme » : blanche, contour noir, chevauche le bas du média
-            if hasCaption {
-                drawCaption(ev.text, mediaRect: mediaRect, canvas: canvas)
-            }
-
             cg.restoreGState()
         }
-    }
-
-    // ───────────────────────── mise en page (= Layout()) ─────────────────────────
-
-    struct Layout { var mediaRect: CGRect; var cornerRadius: CGFloat }
-
-    static func computeLayout(natural: CGSize, canvas: CGSize, fullscreen: Bool,
-                              hasCaption: Bool, isAudio: Bool) -> Layout {
-        let natW = max(1, natural.width), natH = max(1, natural.height)
-        if fullscreen {
-            let s = min(canvas.width / natW, canvas.height / natH)
-            let w = natW * s, h = natH * s
-            return Layout(mediaRect: CGRect(x: (canvas.width - w)/2, y: (canvas.height - h)/2, width: w, height: h),
-                          cornerRadius: 0)
-        }
-        let side = canvas.width * 0.045
-        let top = canvas.height * 0.10
-        let bottom = (hasCaption ? canvas.height * 0.16 : canvas.height * 0.055)
-        let maxW = canvas.width - 2 * side
-        let maxH = canvas.height - top - bottom
-        let maxUpscale: CGFloat = isAudio ? 1.0 : 2.0
-        let scale = min(min(maxW / natW, maxH / natH), maxUpscale)
-        var w = (natW * scale).rounded()
-        var h = (natH * scale).rounded()
-        if w < canvas.width * 0.3 { let k = (canvas.width * 0.3) / w; w = canvas.width * 0.3; h = min(maxH, h * k) }
-        let x = (canvas.width - w) / 2
-        let radius = max(14, min(w, h) * 0.055)
-        return Layout(mediaRect: CGRect(x: x, y: top, width: w, height: h), cornerRadius: radius)
     }
 
     // ───────────────────────── éléments ─────────────────────────
 
-    private static func drawAspectFit(_ img: UIImage, in rect: CGRect) {
-        let s = min(rect.width / img.size.width, rect.height / img.size.height)
+    private static func drawAspectFill(_ img: UIImage, in rect: CGRect, ctx cg: CGContext) {
+        let s = max(rect.width / img.size.width, rect.height / img.size.height)
         let w = img.size.width * s, h = img.size.height * s
+        cg.saveGState()
+        cg.clip(to: rect)
         img.draw(in: CGRect(x: rect.midX - w/2, y: rect.midY - h/2, width: w, height: h))
+        cg.restoreGState()
     }
 
-    private static func drawHeader(sender: String, avatar: UIImage?, mediaRect: CGRect, canvas: CGSize, ctx cg: CGContext) {
-        let avatarSize = canvas.width * 0.11
-        let pad = avatarSize * 0.09
-        let senderFont = OverlayTheme.senderFont(size: avatarSize * 0.42)
-        let textAttrs: [NSAttributedString.Key: Any] = [.font: senderFont, .foregroundColor: UIColor.white]
-        let maxNameW = min(canvas.width * 0.55, 420)
-        let nameSize = (sender as NSString).size(withAttributes: textAttrs)
-        let nameW = min(nameSize.width, maxNameW)
+    /// Texte blanc avec contour noir épais (comme le pseudo et la légende sur PC).
+    private static func drawOutlined(_ text: String, in rect: CGRect, font: UIFont,
+                                     para: NSParagraphStyle, strokeRatio: CGFloat) {
+        let stroke: [NSAttributedString.Key: Any] = [
+            .font: font, .paragraphStyle: para,
+            .foregroundColor: UIColor.white, .strokeColor: UIColor.black,
+            .strokeWidth: strokeRatio * 100      // en % de la taille de police
+        ]
+        let fill: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: para,
+                                                   .foregroundColor: UIColor.white]
+        let opts: NSStringDrawingOptions = [.usesLineFragmentOrigin, .usesFontLeading]
+        (text as NSString).draw(with: rect, options: opts, attributes: stroke, context: nil)
+        (text as NSString).draw(with: rect, options: opts, attributes: fill, context: nil)
+    }
 
-        let pillH = avatarSize + pad * 2
-        let pillW = pad + avatarSize + avatarSize * 0.22 + nameW + avatarSize * 0.38
-        let pillX = mediaRect.minX + canvas.width * 0.014
-        let pillY = mediaRect.minY - pillH * 0.55
-        let pillRect = CGRect(x: pillX, y: pillY, width: pillW, height: pillH)
+    private static func drawHeader(sender: String, avatar: UIImage?, canvas: CGSize, unit: CGFloat, ctx cg: CGContext) {
+        let avatarSize = unit * 0.15
+        let margin = unit * 0.035
+        let avRect = CGRect(x: margin, y: margin, width: avatarSize, height: avatarSize)
 
-        // Pastille
-        let pill = UIBezierPath(roundedRect: pillRect, cornerRadius: pillH / 2)
-        OverlayTheme.pillBg.setFill(); pill.fill()
-        OverlayTheme.pillBorder.setStroke(); pill.lineWidth = 1; pill.stroke()
-
-        // Avatar + anneau vert
-        let avRect = CGRect(x: pillRect.minX + pad, y: pillRect.minY + pad, width: avatarSize, height: avatarSize)
+        // Ombre douce sous l'avatar pour le détacher du média
+        cg.saveGState()
+        cg.setShadow(offset: .zero, blur: avatarSize * 0.25, color: UIColor.black.withAlphaComponent(0.6).cgColor)
         OverlayTheme.avatarBg.setFill()
         UIBezierPath(ovalIn: avRect).fill()
+        cg.restoreGState()
+
         if let avatar {
             cg.saveGState()
             UIBezierPath(ovalIn: avRect).addClip()
@@ -166,43 +121,36 @@ enum FrameComposer {
             avatar.draw(in: CGRect(x: avRect.midX - w/2, y: avRect.midY - h/2, width: w, height: h))
             cg.restoreGState()
         }
-        let ring = UIBezierPath(ovalIn: avRect.insetBy(dx: OverlayTheme.greenRingWidth/2, dy: OverlayTheme.greenRingWidth/2))
-        OverlayTheme.green.setStroke(); ring.lineWidth = OverlayTheme.greenRingWidth; ring.stroke()
+        let ringW = max(3, avatarSize * 0.075)
+        let ring = UIBezierPath(ovalIn: avRect.insetBy(dx: ringW/2, dy: ringW/2))
+        OverlayTheme.green.setStroke(); ring.lineWidth = ringW; ring.stroke()
 
         // Pseudo
-        let nameRect = CGRect(x: avRect.maxX + avatarSize * 0.22,
-                              y: pillRect.midY - nameSize.height / 2,
-                              width: nameW, height: nameSize.height)
-        (sender as NSString).draw(in: nameRect, withAttributes: textAttrs)
+        let font = OverlayTheme.senderFont(size: avatarSize * 0.50)
+        let para = NSMutableParagraphStyle(); para.lineBreakMode = .byTruncatingTail
+        let x = avRect.maxX + avatarSize * 0.15
+        let maxW = canvas.width - x - margin
+        let nameH = font.lineHeight * 1.1
+        let nameRect = CGRect(x: x, y: avRect.midY - nameH / 2, width: maxW, height: nameH)
+        drawOutlined(sender, in: nameRect, font: font, para: para, strokeRatio: 0.09)
     }
 
-    private static func drawCaption(_ text: String, mediaRect: CGRect, canvas: CGSize) {
-        let fontSize = canvas.width * 0.072
+    private static func drawCaption(_ text: String, canvas: CGSize, unit: CGFloat) {
+        let fontSize = unit * 0.10
         let font = OverlayTheme.captionFont(size: fontSize)
         let para = NSMutableParagraphStyle()
         para.alignment = .center
         para.lineBreakMode = .byWordWrapping
-        let maxW = min(mediaRect.width - 24, min(canvas.width - 40, canvas.width * 0.92))
-
-        // Mesure (max 3 lignes)
-        let fill: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.white, .paragraphStyle: para]
-        let bounds = (text as NSString).boundingRect(
-            with: CGSize(width: maxW, height: fontSize * 4.2),
-            options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: fill, context: nil)
-        let textH = min(bounds.height, fontSize * 3.4)
-        let rect = CGRect(x: (canvas.width - maxW)/2,
-                          y: mediaRect.maxY - fontSize * 0.75,
+        let maxW = canvas.width * 0.92
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: para]
+        let bounds = (text.uppercased() as NSString).boundingRect(
+            with: CGSize(width: maxW, height: fontSize * 4),
+            options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: attrs, context: nil)
+        let textH = min(ceil(bounds.height), fontSize * 3.6)
+        let bottomPad = unit * 0.045
+        let rect = CGRect(x: (canvas.width - maxW) / 2, y: canvas.height - bottomPad - textH,
                           width: maxW, height: textH)
-
-        // Contour noir
-        let strokeAttrs: [NSAttributedString.Key: Any] = [
-            .font: font, .paragraphStyle: para,
-            .strokeColor: UIColor.black, .foregroundColor: UIColor.white,
-            .strokeWidth: 11.0   // positif + foreground => dessine fond blanc et contour noir épais
-        ]
-        (text as NSString).draw(with: rect, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: strokeAttrs, context: nil)
-        // Remplissage blanc par-dessus pour un intérieur net
-        (text as NSString).draw(with: rect, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: fill, context: nil)
+        drawOutlined(text.uppercased(), in: rect, font: font, para: para, strokeRatio: 0.12)
     }
 
     private static func drawAudioPanel(in rect: CGRect, phase: Double, barCount: Int, ctx cg: CGContext) {

@@ -28,6 +28,6 @@ enum OverlayTheme {
     }
 
     static func senderFont(size: CGFloat) -> UIFont {
-        UIFont.systemFont(ofSize: size, weight: .semibold)
+        UIFont.systemFont(ofSize: size, weight: .heavy)
     }
 }

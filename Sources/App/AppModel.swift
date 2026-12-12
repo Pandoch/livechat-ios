@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UserNotifications
 
 /// État global de l'app : comptes liés, connexion Discord, moteur d'affichage PiP.
 @MainActor
@@ -15,6 +16,22 @@ final class AppModel: ObservableObject {
     @Published var diag = MediaPoller.Diag()
     @Published var lastShown: String?           // « Pseudo · il y a … »
 
+    /// Forme de la fenêtre flottante au repos.
+    @Published var idleStyle: IdleStyle = IdleStyle(rawValue: UserDefaults.standard.string(forKey: "idleStyle") ?? "") ?? .bar {
+        didSet {
+            UserDefaults.standard.set(idleStyle.rawValue, forKey: "idleStyle")
+            engine?.idleStyle = idleStyle
+        }
+    }
+    /// Notification (avec l'image) à chaque livechat reçu quand on n'est pas dans l'app :
+    /// permet de ranger complètement la fenêtre flottante sur le côté.
+    @Published var notifyEnabled: Bool = UserDefaults.standard.object(forKey: "notifyEnabled") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(notifyEnabled, forKey: "notifyEnabled")
+            if notifyEnabled { requestNotificationPermission() }
+        }
+    }
+
     private var poller: MediaPoller?
     @Published private(set) var engine: PipEngine?
 
@@ -24,6 +41,40 @@ final class AppModel: ObservableObject {
     init() {
         accounts = SecretStore.load()
         active = accounts.last
+    }
+
+    // ───────── notifications ─────────
+
+    func requestNotificationPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
+    }
+
+    private func notify(_ ev: MediaEvent, thumbnail: UIImage?) {
+        guard notifyEnabled, UIApplication.shared.applicationState != .active else { return }
+        let content = UNMutableNotificationContent()
+        content.title = ev.noPseudo ? "Livechat" : ev.sender
+        let text = ev.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        content.body = text.isEmpty ? "Nouveau livechat — sors la fenêtre flottante du bord" : text
+        content.sound = nil
+        content.interruptionLevel = .active
+        if let thumb = thumbnail, let data = Self.thumbnailData(thumb) {
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("lc-\(UUID().uuidString).jpg")
+            if (try? data.write(to: url)) != nil,
+               let att = try? UNNotificationAttachment(identifier: "media", url: url) {
+                content.attachments = [att]
+            }
+        }
+        let req = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(req)
+    }
+
+    private static func thumbnailData(_ img: UIImage) -> Data? {
+        let maxSide: CGFloat = 600
+        let s = min(1, maxSide / max(img.size.width, img.size.height))
+        let size = CGSize(width: max(1, img.size.width * s), height: max(1, img.size.height * s))
+        let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
+        let small = UIGraphicsImageRenderer(size: size, format: fmt).image { _ in img.draw(in: CGRect(origin: .zero, size: size)) }
+        return small.jpegData(compressionQuality: 0.8)
     }
 
     /// Démarre l'écoute si un Livechat est déjà lié (au lancement).
@@ -43,10 +94,13 @@ final class AppModel: ObservableObject {
         engine.onPlaying = { [weak self] playing in self?.showingMedia = playing }
         engine.onPiPState = { [weak self] active in self?.pipActive = active }
         engine.onMessage = { [weak self] text in self?.infoText = text }
-        engine.onMediaShown = { [weak self] ev in
+        engine.idleStyle = idleStyle
+        engine.onMediaShown = { [weak self] ev, thumb in
             let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
             self?.lastShown = "\(ev.sender) à \(f.string(from: Date()))"
+            self?.notify(ev, thumbnail: thumb)
         }
+        if notifyEnabled { requestNotificationPermission() }
         engine.start()
         self.engine = engine
 

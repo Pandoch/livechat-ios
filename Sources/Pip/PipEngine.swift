@@ -13,11 +13,15 @@ final class PipEngine: NSObject {
     private(set) var pipController: AVPictureInPictureController?
 
     private let canvas: CGSize
-    private let factory: PixelBufferFactory
-    /// Au repos, la fenêtre flottante devient une petite bande (format très allongé) ;
-    /// elle reprend le format normal dès qu'un livechat arrive.
-    private let idleCanvas = CGSize(width: 100, height: 360)
-    private let idleFactory: PixelBufferFactory
+    /// Une fabrique de pixel buffers par taille (chaque média a son propre format).
+    private var factories: [String: PixelBufferFactory] = [:]
+    /// Taille du canevas du média en cours (= format du média).
+    private var mediaCanvas: CGSize = .zero
+    /// Forme de la fenêtre au repos (réglable dans l'app).
+    var idleStyle: IdleStyle = .bar {
+        didSet { queueSerial.async { self.cachedIdle = self.makeIdleFrame() } }
+    }
+    private var idleCanvas: CGSize { idleStyle.canvas }
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
     private let rest: DiscordRest
     var volume: Float = 1.0
@@ -43,14 +47,12 @@ final class PipEngine: NSObject {
     var onPlaying: ((Bool) -> Void)?                 // un média est en cours
     var onPiPState: ((Bool) -> Void)?                // la fenêtre flottante est réellement active
     var onMessage: ((String) -> Void)?               // info / erreur lisible
-    var onMediaShown: ((MediaEvent) -> Void)?        // un livechat vient de s'afficher
+    var onMediaShown: ((MediaEvent, UIImage?) -> Void)?   // un livechat vient de s'afficher (+ vignette)
     private(set) var isPlaying = false
 
     init(rest: DiscordRest, canvas: CGSize) {
         self.rest = rest
         self.canvas = canvas
-        self.factory = PixelBufferFactory(size: canvas)
-        self.idleFactory = PixelBufferFactory(size: idleCanvas)
         super.init()
         displayLayer.videoGravity = .resizeAspect
         displayLayer.frame = CGRect(origin: .zero, size: canvas)
@@ -177,7 +179,7 @@ final class PipEngine: NSObject {
                 let state = FrameState(media: media, currentImage: frameImage(for: media, elapsed: elapsed),
                                        elapsed: elapsed, duration: currentDuration,
                                        equalizerPhase: now)
-                image = FrameComposer.render(state, canvas: canvas)
+                image = FrameComposer.render(state, canvas: mediaCanvas)
             }
         } else {
             // Au repos : on alimente quand même la PiP, mais moins souvent (économie).
@@ -191,7 +193,10 @@ final class PipEngine: NSObject {
 
     private func enqueueImage(_ image: UIImage) {
         if displayLayer.status == .failed { displayLayer.flush() }
-        let f = image.size == idleCanvas ? idleFactory : factory
+        let key = "\(Int(image.size.width))x\(Int(image.size.height))"
+        let f: PixelBufferFactory
+        if let existing = factories[key] { f = existing }
+        else { f = PixelBufferFactory(size: image.size); factories[key] = f }
         guard displayLayer.isReadyForMoreMediaData,
               let pb = f.pixelBuffer(from: image),
               let sb = f.sampleBuffer(from: pb) else { return }
@@ -217,6 +222,7 @@ final class PipEngine: NSObject {
 
         queueSerial.async {
             self.current = media
+            self.mediaCanvas = FrameComposer.canvasSize(for: media)
             self.currentStart = CACurrentMediaTime()
             self.currentDuration = dur
             self.loading = false
@@ -224,7 +230,7 @@ final class PipEngine: NSObject {
             self.isPlaying = true
             self.ui {
                 self.onPlaying?(true)
-                self.onMediaShown?(event)
+                self.onMediaShown?(event, media.still ?? media.gifFrames.first ?? media.avatar)
             }
 
             media.player?.seek(to: .zero)
@@ -296,31 +302,64 @@ final class PipEngine: NSObject {
     // ───────────────────────── frame « au repos » ─────────────────────────
 
     private lazy var cachedIdle: UIImage = makeIdleFrame()
+
     private func idleFrame() -> UIImage { cachedIdle }
 
-    /// Au repos : fine barre verticale (iOS impose la surface de la fenêtre, pas sa forme ;
-    /// une colonne étroite collée au bord de l'écran gêne beaucoup moins qu'un carré).
+    /// Au repos : petite fenêtre discrète. iOS impose la SURFACE de la fenêtre flottante,
+    /// pas sa forme : on choisit donc une forme étroite à coller contre un bord.
     private func makeIdleFrame() -> UIImage {
         let size = idleCanvas
         let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1; fmt.opaque = true
         return UIGraphicsImageRenderer(size: size, format: fmt).image { ctx in
-            OverlayTheme.canvasBg.setFill()
+            UIColor.black.setFill()
             ctx.cgContext.fill(CGRect(origin: .zero, size: size))
 
-            // Logo en haut
-            let side = size.width * 0.80
-            let logoRect = CGRect(x: (size.width - side) / 2, y: size.width * 0.10, width: side, height: side)
+            let vertical = size.height >= size.width
+            let short = min(size.width, size.height)
+            let side = short * 0.72
+            let d = short * 0.16
+            let logoRect: CGRect
+            let dotRect: CGRect
+            if vertical {
+                // logo + point vert au centre de la barre (le plus visible quelle que soit la façon dont on la range)
+                let total = side + d * 1.8
+                let y0 = (size.height - total) / 2
+                logoRect = CGRect(x: (size.width - side) / 2, y: y0, width: side, height: side)
+                dotRect = CGRect(x: (size.width - d) / 2, y: logoRect.maxY + d * 0.8, width: d, height: d)
+            } else {
+                let total = side + d * 1.8
+                let x0 = (size.width - total) / 2
+                logoRect = CGRect(x: x0, y: (size.height - side) / 2, width: side, height: side)
+                dotRect = CGRect(x: logoRect.maxX + d * 0.8, y: (size.height - d) / 2, width: d, height: d)
+            }
             if let logo = UIImage(named: "Logo") {
                 ctx.cgContext.saveGState()
                 UIBezierPath(roundedRect: logoRect, cornerRadius: side * 0.24).addClip()
                 logo.draw(in: logoRect)
                 ctx.cgContext.restoreGState()
             }
-
-            // Point vert « en ligne » juste dessous
-            let d = size.width * 0.18
             OverlayTheme.green.setFill()
-            UIBezierPath(ovalIn: CGRect(x: (size.width - d) / 2, y: logoRect.maxY + d, width: d, height: d)).fill()
+            UIBezierPath(ovalIn: dotRect).fill()
+        }
+    }
+}
+
+/// Formes possibles de la fenêtre flottante quand aucun livechat n'est affiché.
+enum IdleStyle: String, CaseIterable, Identifiable {
+    case bar, thin, horizontal
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .bar: return "Barre"
+        case .thin: return "Ultra-fine"
+        case .horizontal: return "Horizontale"
+        }
+    }
+    var canvas: CGSize {
+        switch self {
+        case .bar: return CGSize(width: 100, height: 360)
+        case .thin: return CGSize(width: 60, height: 400)
+        case .horizontal: return CGSize(width: 360, height: 100)
         }
     }
 }
